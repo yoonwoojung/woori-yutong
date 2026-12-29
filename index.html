@@ -28,6 +28,8 @@
     같은 사진을 쓰는 변형 품목은 {"ref":"대표 품목 id"} 로 표기해 용량을 줄였습니다. 사진을 바꾸려면 같은 id의 jpg를 교체하고
     thumb-data 블록을 다시 만드세요. (image.source가 ai_generated인 항목은 임시 대표 이미지)
   · 썸네일(채소·난류)을 누르면 사진을 크게 보는 라이트박스가 열립니다. 공산품·건어물은 사진 없이 번호·품목명·단위·가격만 표시합니다.
+  · 1분 견적 문의: 각 품목의 '+ 담기' 버튼으로 담은 품목(브라우저 localStorage 'woori-quote-picks-v1'에 보관)과
+    추가 메모·상호명/연락처·배송 지역/희망 시간을 합쳐 문자(sms:)·복사·전화(tel:)로 보냅니다.
 -->
 <style>
   :root{
@@ -589,6 +591,194 @@
   @media (max-width:374px){
     .gtab{height:36px;letter-spacing:-.55px;}
   }
+
+  /* ── 1분 견적 문의 (담기 · 문자/복사/전화) ── */
+  .quote-banner{margin:2px 16px 10px;}
+  .quote-open{
+    width:100%;display:flex;align-items:center;gap:10px;
+    padding:12px 13px 12px 15px;
+    border:0;border-radius:16px;
+    background:
+      radial-gradient(120% 160% at 100% 0%, rgba(207,238,116,.28), rgba(207,238,116,0) 55%),
+      linear-gradient(135deg,#276347 0%,#1b4734 60%,#14382a 100%);
+    color:#fff;text-align:left;cursor:pointer;
+    box-shadow:0 8px 20px rgba(20,56,42,.20), inset 0 1px 0 rgba(255,255,255,.14);
+    -webkit-tap-highlight-color:transparent;
+    transition:transform .12s, box-shadow .12s;
+  }
+  .quote-open:active{transform:scale(.985);}
+  .quote-open .qo-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  .quote-open strong{font-size:15.5px;font-weight:900;letter-spacing:-.4px;line-height:1.25;color:#fff;}
+  .quote-open .qo-emo{font-size:16px;}
+  .quote-open .qo-sub{font-size:11.5px;font-weight:600;letter-spacing:-.25px;line-height:1.35;color:#d6e9cf;}
+  .quote-open .qo-go{
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+    min-height:36px;padding:0 11px;border-radius:11px;
+    background:linear-gradient(180deg,#d6f181 0%,#b4dd56 100%);
+    color:#123425;font-size:12.5px;font-weight:900;letter-spacing:-.3px;
+    white-space:nowrap;font-variant-numeric:tabular-nums;
+    box-shadow:0 2px 0 rgba(18,52,37,.25), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .quote-open.has-picks .qo-go{background:#fff;}
+
+  /* ── 품목 행 담기 토글 버튼 ── */
+  .pick-btn{
+    flex:none;display:inline-flex;align-items:center;justify-content:center;gap:2px;
+    height:42px;min-width:56px;padding:0 9px;
+    border-radius:12px;border:1px solid #cfe0bb;
+    background:#f5f9ee;color:#265541;
+    font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.3px;
+    white-space:nowrap;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    transition:background .15s,color .15s,border-color .15s,box-shadow .15s,transform .1s;
+  }
+  .pick-btn .pk-ico{font-size:13px;line-height:1;font-weight:900;}
+  .pick-btn:active{transform:scale(.95);}
+  .pick-btn[aria-pressed="true"]{
+    background:linear-gradient(180deg,#2c6a4c,#1c4634);
+    border-color:#1c4634;color:#fff;
+    box-shadow:0 3px 8px rgba(26,69,50,.24);
+  }
+
+  /* ── 하단 담은 품목 바 (전화 바 위) ── */
+  .pickbar{
+    position:fixed;left:50%;bottom:calc(85px + env(safe-area-inset-bottom,0px));
+    transform:translateX(-50%);
+    width:calc(100% - 24px);max-width:496px;z-index:49;
+    display:flex;align-items:center;gap:6px;
+    padding:6px 7px 6px 13px;height:54px;
+    border-radius:16px;border:1px solid #cfe0bb;
+    background:rgba(255,255,255,.97);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    box-shadow:0 -4px 20px rgba(15,40,28,.18), 0 2px 6px rgba(15,40,28,.08);
+  }
+  .pickbar .pb-info{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;letter-spacing:-.3px;color:#1c4634;white-space:nowrap;}
+  .pickbar .pb-count{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:24px;height:24px;padding:0 7px;border-radius:999px;
+    background:#e7f1d7;color:#1c4634;font-size:12.5px;font-weight:900;
+    font-variant-numeric:tabular-nums;
+  }
+  .pickbar .pb-clear{
+    flex:0 0 auto;height:40px;padding:0 7px;border:0;border-radius:10px;
+    background:transparent;color:#6a8172;font-family:inherit;font-size:12px;font-weight:800;
+    letter-spacing:-.2px;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .pickbar .pb-clear:active{background:#eef3e6;}
+  .pickbar .pb-go{
+    flex:1 1 auto;min-width:0;height:42px;padding:0 10px;border:0;border-radius:12px;
+    background:linear-gradient(180deg,#2c6a4c,#1a4532);color:#fff;
+    font-family:inherit;font-size:13.5px;font-weight:900;letter-spacing:-.3px;
+    white-space:nowrap;cursor:pointer;
+    box-shadow:0 3px 8px rgba(26,69,50,.24);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .pickbar .pb-go:active{filter:brightness(1.08);}
+  body.has-picks main{padding-bottom:190px;}
+
+  /* ── 1분 견적 문의 시트 ── */
+  .qm{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;}
+  .qm-backdrop{position:absolute;inset:0;background:rgba(12,32,22,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);}
+  .qm-sheet{
+    position:relative;width:100%;max-width:520px;max-height:92dvh;
+    display:flex;flex-direction:column;
+    background:linear-gradient(180deg,#edf4e1 0%,#f6f4ec 150px,#f6f5ee 100%);
+    border-radius:24px 24px 0 0;
+    box-shadow:0 -18px 50px rgba(10,30,20,.35);
+    overflow:hidden;
+    animation:qm-up .22s ease-out;
+  }
+  @keyframes qm-up{from{transform:translateY(28px);opacity:.6;}to{transform:translateY(0);opacity:1;}}
+  @media (prefers-reduced-motion:reduce){.qm-sheet{animation:none;}}
+  .qm-head{
+    flex:none;display:flex;align-items:flex-start;gap:10px;
+    padding:16px 14px 10px 18px;
+    border-bottom:1px solid rgba(207,224,187,.65);
+  }
+  .qm-head h2{margin:0;font-size:19px;font-weight:900;letter-spacing:-.6px;line-height:1.25;color:#1c4634;}
+  .qm-head p{margin:4px 0 0;font-size:11.5px;font-weight:600;line-height:1.4;letter-spacing:-.25px;color:#5f7668;}
+  .qm-close{
+    flex:none;width:38px;height:38px;border:0;border-radius:50%;padding:0;
+    background:#e6efda;color:#3f5548;font-size:15px;line-height:1;
+    display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .qm-close:active{background:#dbe7cd;}
+  .qm-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 16px 18px;}
+  .qm-sec{margin:0 0 14px;}
+  .qm-sec:last-child{margin-bottom:2px;}
+  .qm-sec + .qm-sec{border-top:1px solid rgba(207,224,187,.55);padding-top:12px;}
+  .qm-sec-head{display:flex;align-items:center;gap:8px;margin:0 0 7px;}
+  .qm-sec-head h3{margin:0;font-size:13.5px;font-weight:900;letter-spacing:-.3px;color:#23563f;}
+  .qm-count{display:inline-block;margin-left:2px;padding:1px 7px;border-radius:999px;background:#e7f1d7;color:#2c613c;font-size:11.5px;font-weight:900;font-variant-numeric:tabular-nums;}
+  .qm-clear{margin-left:auto;height:32px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:#73857a;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.2px;cursor:pointer;}
+  .qm-clear:active{background:#e9f0df;}
+  .qm-chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .qm-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;min-height:38px;padding:0 4px 0 11px;border-radius:999px;border:1px solid #cfe0bb;background:#fff;color:#1a3a2b;font-size:13px;font-weight:800;letter-spacing:-.25px;box-shadow:0 1px 3px rgba(28,70,52,.06);}
+  .qm-chip .qm-chip-name{overflow-wrap:anywhere;}
+  .qm-chip .qm-chip-unit{font-size:10.5px;font-weight:800;color:#46713a;background:#eef6e1;border-radius:999px;padding:2px 6px;white-space:nowrap;}
+  .qm-chip-x{flex:none;width:30px;height:30px;border:0;border-radius:50%;padding:0;background:#f0f5e8;color:#4d6758;font-size:15px;line-height:1;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .qm-chip-x:active{background:#dfe9d2;}
+  .qm-empty{margin:0;padding:12px;border-radius:12px;background:rgba(255,255,255,.7);border:1px dashed #cfe0bb;font-size:12.5px;font-weight:600;line-height:1.55;letter-spacing:-.25px;color:#5f7668;}
+  .qm-more{display:inline-flex;align-items:center;height:36px;margin-top:7px;padding:0 10px;border-radius:10px;border:1px dashed #b9cda7;background:rgba(255,255,255,.6);color:#2c613c;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.2px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .qm-label{display:block;margin:0 0 6px;font-size:13px;font-weight:900;letter-spacing:-.3px;color:#23563f;}
+  .qm-input{
+    -webkit-appearance:none;appearance:none;width:100%;height:46px;padding:0 12px;
+    border:1.5px solid #d5e1c8;border-radius:12px;background:#fff;
+    font-family:inherit;font-size:16px;font-weight:700;letter-spacing:-.3px;color:var(--ink);
+    outline:none;box-shadow:0 2px 8px rgba(28,70,52,.05);
+    transition:border-color .15s,box-shadow .15s;
+  }
+  .qm-input::placeholder{color:#99a89b;font-weight:500;font-size:14px;letter-spacing:-.25px;}
+  .qm-input:focus{border-color:#86be45;box-shadow:0 0 0 3px rgba(140,198,63,.22);}
+  textarea.qm-textarea{height:auto;min-height:86px;padding:11px 12px;line-height:1.5;resize:vertical;font-size:16px;}
+  .qm-row2{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:7px;}
+  .qm-previewbox{margin:0;padding:11px 12px;border-radius:12px;border:1px solid #dbe7cd;background:#fff;font-family:inherit;font-size:12.5px;font-weight:600;line-height:1.55;letter-spacing:-.2px;color:#3b5246;white-space:pre-wrap;overflow-wrap:anywhere;max-height:190px;overflow-y:auto;}
+  .qm-foot{
+    flex:none;display:flex;flex-direction:column;gap:7px;
+    padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));
+    background:rgba(246,244,236,.97);
+    border-top:1px solid rgba(207,224,187,.8);
+    box-shadow:0 -8px 18px rgba(20,56,42,.07);
+  }
+  .qm-btn{
+    display:flex;align-items:center;justify-content:center;gap:5px;
+    width:100%;min-height:48px;padding:0 12px;border-radius:13px;
+    font-family:inherit;font-size:14px;font-weight:900;letter-spacing:-.3px;
+    text-decoration:none;white-space:nowrap;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    transition:filter .12s,transform .1s;
+  }
+  .qm-btn:active{transform:scale(.985);filter:brightness(.97);}
+  .qm-btn-sms{
+    background:linear-gradient(180deg,#cfee74 0%,#a9d74b 100%);
+    color:#123425;
+    box-shadow:0 2px 0 rgba(18,52,37,.22), inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .qm-btn-sms.alt{background:#fff;color:#1c4634;border:1.5px solid #b8d394;box-shadow:0 2px 6px rgba(28,70,52,.06);}
+  .qm-btn-copy{background:#fff;color:#23563f;border:1.5px dashed #a9c489;box-shadow:0 2px 6px rgba(28,70,52,.05);}
+  .qm-foot-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+  .qm-btn-tel{flex-direction:column;gap:1px;min-height:52px;padding:5px 6px;background:#eef6e1;color:#1c4634;border:1px solid #cfe0bb;}
+  .qm-btn-tel .tel-top{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800;letter-spacing:-.2px;color:#356149;line-height:1.15;}
+  .qm-btn-tel strong{font-size:15px;font-weight:900;letter-spacing:-.2px;font-variant-numeric:tabular-nums;line-height:1.2;}
+  .toast{
+    position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-6px);
+    z-index:200;width:max-content;max-width:calc(100% - 28px);
+    padding:11px 16px;border-radius:999px;
+    background:rgba(18,52,37,.95);color:#fff;
+    font-size:13px;font-weight:800;letter-spacing:-.25px;line-height:1.35;text-align:center;
+    box-shadow:0 8px 24px rgba(10,30,20,.3);
+    opacity:0;pointer-events:none;transition:opacity .18s, transform .18s;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  @media (max-width:374px){
+    .quote-banner{margin-left:12px;margin-right:12px;}
+    .quote-open{padding:11px 11px 11px 13px;gap:8px;}
+    .quote-open strong{font-size:14.5px;}
+    .quote-open .qo-go{padding:0 9px;font-size:12px;}
+    .pick-btn{min-width:50px;padding:0 7px;font-size:12px;}
+    .qm-row2{grid-template-columns:1fr;}
+  }
+
 </style>
 </head>
 <body>
@@ -617,6 +807,16 @@
       <li>특정 품목 당일 경매에 따라 가격 변동</li>
       <li>단가표에 없는 품목도 모두 취급</li>
     </ul>
+  </section>
+
+  <section class="quote-banner" aria-label="1분 견적 문의">
+    <button class="quote-open" id="quote-open-top" type="button" aria-haspopup="dialog" aria-controls="quote-modal">
+      <span class="qo-text">
+        <strong><span class="qo-emo" aria-hidden="true">💬</span> 1분 견적 문의</strong>
+        <span class="qo-sub" id="qo-sub">필요한 품목을 담아 문자·카톡 전송까지 한 번에</span>
+      </span>
+      <span class="qo-go" id="qo-go">견적 문의 ›</span>
+    </button>
   </section>
 
   <div class="toolbar" id="toolbar">
@@ -679,6 +879,65 @@
     <p class="lb-credit" id="lb-credit"></p>
   </div>
 </div>
+
+<div class="pickbar" id="pickbar" hidden role="region" aria-label="담은 품목">
+  <span class="pb-info"><span class="pb-count" id="pb-count">0</span>개 담음</span>
+  <button class="pb-clear" id="pb-clear" type="button" aria-label="담은 품목 전체 비우기">비우기</button>
+  <button class="pb-go" id="quote-open-bottom" type="button" aria-haspopup="dialog" aria-controls="quote-modal">💬 견적 문의하기</button>
+</div>
+
+<div class="qm" id="quote-modal" hidden role="dialog" aria-modal="true" aria-labelledby="qm-title">
+  <div class="qm-backdrop" id="qm-backdrop" aria-hidden="true"></div>
+  <div class="qm-sheet" role="document">
+    <div class="qm-head">
+      <div>
+        <h2 id="qm-title"><span aria-hidden="true">💬</span> 1분 견적 문의</h2>
+        <p>담은 품목과 아래 내용을 문자·카톡으로 그대로 보내 보세요.</p>
+      </div>
+      <button class="qm-close" id="qm-close" type="button" aria-label="견적 문의 닫기">✕</button>
+    </div>
+    <div class="qm-body">
+      <section class="qm-sec">
+        <div class="qm-sec-head">
+          <h3>담은 품목 <span class="qm-count" id="qm-count">0개</span></h3>
+          <button class="qm-clear" id="qm-clear" type="button" hidden>전체 비우기</button>
+        </div>
+        <div class="qm-chips" id="qm-chips" hidden></div>
+        <p class="qm-empty" id="qm-empty">아직 담은 품목이 없어요. 단가표에서 <strong>+ 담기</strong>를 눌러 고르거나, 아래 메모에 필요한 품목을 적어 주세요.</p>
+        <button class="qm-more" id="qm-more" type="button">＋ 단가표에서 품목 담기</button>
+      </section>
+      <section class="qm-sec">
+        <label class="qm-label" for="qm-memo">추가 품목 · 수량 메모</label>
+        <textarea class="qm-input qm-textarea" id="qm-memo" rows="3" placeholder="예) 상추 5박스, 양파 2망, 단가표 외 품목도 문의"></textarea>
+      </section>
+      <section class="qm-sec">
+        <span class="qm-label" id="qm-party-label">상호명 / 연락처</span>
+        <div class="qm-row2" role="group" aria-labelledby="qm-party-label">
+          <input class="qm-input" id="qm-shop" type="text" autocomplete="organization" placeholder="OO식당" aria-label="상호명">
+          <input class="qm-input" id="qm-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" aria-label="연락처">
+        </div>
+      </section>
+      <section class="qm-sec">
+        <label class="qm-label" for="qm-delivery">배송 지역 · 희망 시간</label>
+        <input class="qm-input" id="qm-delivery" type="text" placeholder="예) 울산 남구 / 새벽·오전 배송">
+      </section>
+      <section class="qm-sec">
+        <div class="qm-sec-head"><h3>보낼 문구 미리보기</h3></div>
+        <pre class="qm-previewbox" id="qm-preview" aria-label="보낼 문구 미리보기"></pre>
+      </section>
+    </div>
+    <div class="qm-foot">
+      <a class="qm-btn qm-btn-sms" id="qm-sms-1" href="sms:01096189318"><span aria-hidden="true">💬</span><span id="qm-sms-1-txt">010-9618-9318 문자로 보내기</span></a>
+      <a class="qm-btn qm-btn-sms alt" id="qm-sms-2" href="sms:01076584900"><span aria-hidden="true">💬</span><span id="qm-sms-2-txt">010-7658-4900 문자로 보내기</span></a>
+      <button class="qm-btn qm-btn-copy" id="qm-copy" type="button"><span aria-hidden="true">📋</span> 견적 내용 복사하기</button>
+      <div class="qm-foot-row">
+        <a class="qm-btn qm-btn-tel" id="qm-tel-1" href="tel:01096189318" aria-label="010-9618-9318로 바로 전화 문의"><span class="tel-top"><span aria-hidden="true">📞</span> 바로 전화 문의</span><strong id="qm-tel-1-num">010-9618-9318</strong></a>
+        <a class="qm-btn qm-btn-tel" id="qm-tel-2" href="tel:01076584900" aria-label="010-7658-4900으로 바로 전화 문의"><span class="tel-top"><span aria-hidden="true">📞</span> 바로 전화 문의</span><strong id="qm-tel-2-num">010-7658-4900</strong></a>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="callbar" role="region" aria-label="전화 주문">
   <a class="btn-call" id="call-link-1" href="tel:01096189318" aria-label="전화 주문 010-9618-9318"><span class="call-top"><span class="emo" aria-hidden="true">📞</span>전화 주문</span><strong id="call-phone-1">010-9618-9318</strong></a>
@@ -3980,6 +4239,7 @@
       g.items.forEach(function (it) {
         var p = priceInfo(it);
         var th = groupHasThumbs(g.cat.group) ? thumbOf(it.id) : '';
+        var picked = picks.indexOf(it.id) !== -1;
         html += '<li class="item' + (th ? '' : ' no-thumb') + '">' +
           (th ? '<button class="thumb" type="button" data-id="' + esc(it.id) + '" aria-label="' + esc(it.name) + ' 사진 크게 보기"><img src="' + th + '" alt="' + esc(it.name) + '" loading="lazy" decoding="async"></button>' : '') +
           '<span class="no" aria-hidden="true">' + String(it.no == null ? '' : it.no).padStart(2, '0') + '</span>' +
@@ -3988,6 +4248,7 @@
             (it.unit ? '<span class="unit">' + esc(it.unit) + '</span>' : '') +
           '</div>' +
           '<span class="price' + (p.tbd ? ' tbd' : '') + '">' + esc(p.text) + '</span>' +
+          '<button class="pick-btn" type="button" data-id="' + esc(it.id) + '" aria-pressed="' + (picked ? 'true' : 'false') + '" aria-label="' + esc(it.name) + (picked ? ' 담기 취소' : ' 견적에 담기') + '"><span class="pk-ico" aria-hidden="true">' + (picked ? '✓' : '+') + '</span>' + (picked ? '담김' : '담기') + '</button>' +
         '</li>';
       });
     });
@@ -4082,6 +4343,11 @@
   listEl.addEventListener('click', function (e) {
     var t = e.target;
     while (t && t !== listEl) {
+      if (t.classList && t.classList.contains('pick-btn')) {
+        e.stopPropagation();
+        togglePick(t.getAttribute('data-id'));
+        return;
+      }
       if (t.classList && t.classList.contains('thumb')) { openLightbox(t.getAttribute('data-id')); return; }
       t = t.parentNode;
     }
@@ -4112,6 +4378,252 @@
     });
     ul.innerHTML = out;
   }
+
+  /* ── 1분 견적 문의: 품목 담기 · 문의 문구 생성 · 문자/복사/전화 ── */
+  var PICK_KEY = 'woori-quote-picks-v1';
+  var picks = [];
+  var qOpenTop = $('quote-open-top'), qSub = $('qo-sub'), qGo = $('qo-go');
+  var pickbar = $('pickbar'), pbCount = $('pb-count'), pbClear = $('pb-clear'), qOpenBottom = $('quote-open-bottom');
+  var qModalEl = $('quote-modal'), qBackdrop = $('qm-backdrop'), qClose = $('qm-close'), qMore = $('qm-more');
+  var qChips = $('qm-chips'), qEmpty = $('qm-empty'), qCount = $('qm-count'), qClear = $('qm-clear');
+  var qMemo = $('qm-memo'), qShop = $('qm-shop'), qPhone = $('qm-phone'), qDelivery = $('qm-delivery'), qPreview = $('qm-preview');
+  var qSms1 = $('qm-sms-1'), qSms2 = $('qm-sms-2'), qCopy = $('qm-copy'), qTel1 = $('qm-tel-1'), qTel2 = $('qm-tel-2');
+  var qToast = $('toast');
+  var qLastFocus = null, qToastTimer = null;
+
+  function storePhones() {
+    var st = DATA.store || {};
+    var arr = (Array.isArray(st.phones) && st.phones.length) ? st.phones.slice() : (st.phone ? [st.phone] : []);
+    arr = arr.map(function (p) { return String(p == null ? '' : p).trim(); }).filter(function (p) { return p.length > 0; });
+    if (arr.length < 2) arr = arr.concat(['010-9618-9318', '010-7658-4900'].slice(arr.length));
+    return arr;
+  }
+  function digits(s) { return String(s == null ? '' : s).replace(/\D/g, ''); }
+
+  function syncQuotePhones() {
+    var ph = storePhones(), a = ph[0], b = ph[1] || ph[0];
+    var s1t = $('qm-sms-1-txt'), s2t = $('qm-sms-2-txt');
+    if (s1t) s1t.textContent = a + ' 문자로 보내기';
+    if (s2t) s2t.textContent = b + ' 문자로 보내기';
+    var t1n = $('qm-tel-1-num'), t2n = $('qm-tel-2-num');
+    if (t1n) t1n.textContent = a;
+    if (t2n) t2n.textContent = b;
+    if (qTel1) { qTel1.href = 'tel:' + digits(a); qTel1.setAttribute('aria-label', a + '로 바로 전화 문의'); }
+    if (qTel2) { qTel2.href = 'tel:' + digits(b); qTel2.setAttribute('aria-label', b + '로 바로 전화 문의'); }
+  }
+
+  function savePicks() {
+    try { localStorage.setItem(PICK_KEY, JSON.stringify(picks)); } catch (e) {}
+  }
+  try {
+    var qSaved = JSON.parse(localStorage.getItem(PICK_KEY) || '[]');
+    if (Array.isArray(qSaved)) picks = qSaved.filter(function (id) { return typeof id === 'string' && findItem(id); });
+  } catch (e) { picks = []; }
+
+  function buildQuoteMessage() {
+    var st = DATA.store || {};
+    var lines = ['[' + (st.name || '우리유통') + '] 1분 견적 문의'];
+    if (DATA.base_date_label) lines.push('단가표 ' + DATA.base_date_label);
+    lines.push('');
+    var picked = [];
+    picks.forEach(function (id) {
+      var hit = findItem(id);
+      if (hit) picked.push('· ' + hit.item.name + (hit.item.unit ? ' (' + hit.item.unit + ')' : ''));
+    });
+    var memo = qMemo ? qMemo.value.trim() : '';
+    if (picked.length) {
+      lines.push('■ 담은 품목 (' + picked.length + '개)');
+      lines = lines.concat(picked);
+      lines.push('');
+    }
+    if (memo) {
+      lines.push('■ 추가 품목·수량 메모');
+      lines.push(memo);
+      lines.push('');
+    }
+    if (!picked.length && !memo) {
+      lines.push('■ 문의 내용');
+      lines.push('단가표 기준 견적 문의드립니다.');
+      lines.push('');
+    }
+    var shop = qShop ? qShop.value.trim() : '';
+    var phone = qPhone ? qPhone.value.trim() : '';
+    if (shop || phone) {
+      lines.push('■ 상호명·연락처');
+      lines.push([shop, phone].filter(function (v) { return v.length > 0; }).join(' / '));
+      lines.push('');
+    }
+    var delivery = qDelivery ? qDelivery.value.trim() : '';
+    if (delivery) {
+      lines.push('■ 배송 지역·희망 시간');
+      lines.push(delivery);
+      lines.push('');
+    }
+    lines.push('견적 확인 부탁드립니다. 감사합니다.');
+    return lines.join('\n').replace(/\n+$/, '');
+  }
+
+  function updateQuoteLinks(msg) {
+    var ph = storePhones();
+    var a = digits(ph[0] || '010-9618-9318'), b = digits(ph[1] || ph[0] || '010-7658-4900');
+    var body = encodeURIComponent(msg);
+    if (qSms1) qSms1.setAttribute('href', 'sms:' + a + '?&body=' + body);
+    if (qSms2) qSms2.setAttribute('href', 'sms:' + b + '?&body=' + body);
+  }
+
+  function renderQuoteSheet() {
+    var n = picks.length;
+    if (qCount) qCount.textContent = n + '개';
+    if (qClear) qClear.hidden = n === 0;
+    if (qChips) {
+      var html = '';
+      picks.forEach(function (id) {
+        var hit = findItem(id); if (!hit) return;
+        var it = hit.item;
+        html += '<span class="qm-chip"><span class="qm-chip-name">' + esc(it.name) + '</span>' +
+          (it.unit ? '<span class="qm-chip-unit">' + esc(it.unit) + '</span>' : '') +
+          '<button class="qm-chip-x" type="button" data-remove="' + esc(id) + '" aria-label="' + esc(it.name) + ' 빼기">×</button></span>';
+      });
+      qChips.innerHTML = html;
+      qChips.hidden = n === 0;
+    }
+    if (qEmpty) qEmpty.hidden = n > 0;
+    var msg = buildQuoteMessage();
+    if (qPreview && qPreview.textContent !== msg) qPreview.textContent = msg;
+    updateQuoteLinks(msg);
+  }
+
+  function renderPickState() {
+    Array.prototype.forEach.call(listEl.querySelectorAll('.pick-btn'), function (b) {
+      var id = b.getAttribute('data-id');
+      var on = picks.indexOf(id) !== -1;
+      var hit = findItem(id), nm = hit ? hit.item.name : '';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('aria-label', nm + (on ? ' 담기 취소' : ' 견적에 담기'));
+      b.innerHTML = '<span class="pk-ico" aria-hidden="true">' + (on ? '✓' : '+') + '</span>' + (on ? '담김' : '담기');
+    });
+    var n = picks.length;
+    if (qOpenTop) {
+      qOpenTop.classList.toggle('has-picks', n > 0);
+      if (qSub) qSub.textContent = n > 0 ? n + '개 품목을 담았어요. 눌러서 견적을 보내 보세요' : '필요한 품목을 담아 문자·카톡 전송까지 한 번에';
+      if (qGo) qGo.textContent = n > 0 ? n + '개 담음 ›' : '견적 문의 ›';
+    }
+    if (pickbar) pickbar.hidden = n === 0;
+    if (pbCount) pbCount.textContent = String(n);
+    document.body.classList.toggle('has-picks', n > 0);
+    renderQuoteSheet();
+  }
+
+  function togglePick(id) {
+    if (!findItem(id)) return;
+    var i = picks.indexOf(id);
+    if (i === -1) picks.push(id); else picks.splice(i, 1);
+    savePicks();
+    renderPickState();
+  }
+  function removePick(id) {
+    var i = picks.indexOf(id);
+    if (i !== -1) { picks.splice(i, 1); savePicks(); renderPickState(); }
+  }
+  function clearPicks() {
+    if (!picks.length) return;
+    picks = []; savePicks(); renderPickState();
+  }
+
+  function openQuote() {
+    if (!qModalEl) return;
+    qLastFocus = document.activeElement;
+    renderQuoteSheet();
+    qModalEl.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (qClose) qClose.focus();
+  }
+  function closeQuote(skipFocus) {
+    if (!qModalEl || qModalEl.hidden) return;
+    qModalEl.hidden = true;
+    if (!lb || lb.hidden) document.body.style.overflow = '';
+    if (!skipFocus && qLastFocus && qLastFocus.focus) { try { qLastFocus.focus(); } catch (e) {} }
+  }
+  function backToList() {
+    closeQuote(true);
+    var stick = (toolbar.getBoundingClientRect().height || 0) + 10;
+    var y = Math.max(0, window.pageYOffset + headEl.getBoundingClientRect().top - stick);
+    try { window.scrollTo({ top: y, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, y); }
+  }
+  function showToast(text) {
+    if (!qToast) return;
+    qToast.textContent = text;
+    qToast.classList.add('show');
+    clearTimeout(qToastTimer);
+    qToastTimer = setTimeout(function () { qToast.classList.remove('show'); }, 2600);
+  }
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  if (qOpenTop) qOpenTop.addEventListener('click', openQuote);
+  if (qOpenBottom) qOpenBottom.addEventListener('click', openQuote);
+  if (qClose) qClose.addEventListener('click', function () { closeQuote(); });
+  if (qMore) qMore.addEventListener('click', backToList);
+  if (qBackdrop) qBackdrop.addEventListener('click', function () { closeQuote(); });
+  if (qClear) qClear.addEventListener('click', clearPicks);
+  if (pbClear) pbClear.addEventListener('click', clearPicks);
+  if (qChips) qChips.addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== qChips) {
+      if (t.getAttribute && t.getAttribute('data-remove')) {
+        e.stopPropagation();
+        removePick(t.getAttribute('data-remove'));
+        return;
+      }
+      t = t.parentNode;
+    }
+  });
+  [qMemo, qShop, qPhone, qDelivery].forEach(function (el) {
+    if (!el) return;
+    el.addEventListener('input', function () {
+      var msg = buildQuoteMessage();
+      if (qPreview) qPreview.textContent = msg;
+      updateQuoteLinks(msg);
+    });
+  });
+  [qSms1, qSms2].forEach(function (a) {
+    if (a) a.addEventListener('click', function () { updateQuoteLinks(buildQuoteMessage()); });
+  });
+  if (qCopy) qCopy.addEventListener('click', function () {
+    var text = buildQuoteMessage();
+    function done(ok) {
+      showToast(ok ? '견적 내용을 복사했어요. 카카오톡에 붙여넣어 보내 보세요.' : '복사가 안 되었어요. 미리보기 문구를 길게 눌러 직접 복사해 주세요.');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+    } else {
+      done(fallbackCopy(text));
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeQuote();
+    if (e.key !== 'Tab' || !qModalEl || qModalEl.hidden) return;
+    var f = qModalEl.querySelectorAll('button, a[href], input, textarea');
+    var list = Array.prototype.filter.call(f, function (el) { return !el.hidden && el.offsetParent !== null; });
+    if (!list.length) return;
+    var first = list[0], last = list[list.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
+  syncQuotePhones();
+  renderPickState();
 
   fillStatic();
   buildGTabs();
