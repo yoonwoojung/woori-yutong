@@ -28,6 +28,8 @@
   · 썸네일(채소·난류)을 누르면 사진을 크게 보는 라이트박스가 열립니다. 공산품·건어물은 사진 없이 번호·품목명·단위·가격만 표시합니다.
   · 1분 견적 문의: 각 품목의 '+ 담기' 버튼으로 담은 품목(브라우저 localStorage 'woori-quote-picks-v1'에 보관)과
     추가 메모·상호명/연락처·배송 지역/희망 시간을 합쳐 문자(sms:)·복사·전화(tel:)로 보냅니다.
+  · 문자 보내기 후: 문자 앱 이동은 그대로 두고, 모달 안 인페이지 확인 상자(#qm-confirm)에서 담은 품목·메모를 비울지 묻습니다(visibilitychange 시에도 유지).
+    시트의 '전체 비우기'는 담은 품목만 즉시 비우고 토스트로 알립니다.
 -->
 <style>
   :root{
@@ -564,7 +566,7 @@
     .gtab{height:36px;letter-spacing:-.55px;}
   }
 
-  /* ── 1분 견적 문의 (담기 · 문자/복사/전화) ── */
+    /* ── 1분 견적 문의 (담기 · 문자/복사/전화) ── */
   .quote-banner{margin:2px 16px 10px;}
   .quote-open{
     width:100%;display:flex;align-items:center;gap:10px;
@@ -632,11 +634,12 @@
     font-variant-numeric:tabular-nums;
   }
   .pickbar .pb-clear{
-    flex:0 0 auto;height:40px;padding:0 7px;border:0;border-radius:10px;
-    background:transparent;color:#6a8172;font-family:inherit;font-size:12px;font-weight:800;
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:40px;padding:0 9px;
+    border:1.5px solid #e2b7ae;border-radius:10px;
+    background:#fff5f2;color:#b23b2a;font-family:inherit;font-size:12px;font-weight:900;
     letter-spacing:-.2px;cursor:pointer;-webkit-tap-highlight-color:transparent;
   }
-  .pickbar .pb-clear:active{background:#eef3e6;}
+  .pickbar .pb-clear:active{background:#fbe4de;}
   .pickbar .pb-go{
     flex:1 1 auto;min-width:0;height:42px;padding:0 10px;border:0;border-radius:12px;
     background:linear-gradient(180deg,#2c6a4c,#1a4532);color:#fff;
@@ -682,8 +685,39 @@
   .qm-sec-head{display:flex;align-items:center;gap:8px;margin:0 0 7px;}
   .qm-sec-head h3{margin:0;font-size:13.5px;font-weight:900;letter-spacing:-.3px;color:#23563f;}
   .qm-count{display:inline-block;margin-left:2px;padding:1px 7px;border-radius:999px;background:#e7f1d7;color:#2c613c;font-size:11.5px;font-weight:900;font-variant-numeric:tabular-nums;}
-  .qm-clear{margin-left:auto;height:32px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:#73857a;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.2px;cursor:pointer;}
-  .qm-clear:active{background:#e9f0df;}
+  .qm-clear{
+    margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:3px;
+    height:34px;padding:0 11px;border:1.5px solid #e2b7ae;border-radius:999px;
+    background:#fff5f2;color:#b23b2a;font-family:inherit;font-size:12px;font-weight:900;
+    letter-spacing:-.2px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
+    box-shadow:0 1px 3px rgba(160,60,40,.10);
+  }
+  .qm-clear:active{background:#fbe4de;}
+  /* ── 문자 보내기 직후: 담은 품목을 비울지 묻는 인페이지 확인 상자 ── */
+  .qm-confirm{
+    margin:0 0 12px;padding:12px 12px 11px;border-radius:14px;
+    border:1.5px solid #9fc85a;background:linear-gradient(180deg,#f4fbe2,#e9f5cf);
+    box-shadow:0 4px 12px rgba(60,110,40,.14);
+  }
+  .qm-confirm.pulse{animation:qm-confirm-pulse .55s ease-out;}
+  @keyframes qm-confirm-pulse{0%{box-shadow:0 0 0 0 rgba(140,198,63,.55);}100%{box-shadow:0 0 0 12px rgba(140,198,63,0);}}
+  @media (prefers-reduced-motion:reduce){.qm-confirm.pulse{animation:none;}}
+  .qm-confirm-msg{margin:0 0 10px;font-size:13.5px;font-weight:800;letter-spacing:-.3px;line-height:1.45;color:#1c4634;}
+  .qm-confirm-msg strong{display:block;margin-bottom:2px;font-size:14px;font-weight:900;letter-spacing:-.35px;color:#17402e;}
+  .qm-confirm-msg span{display:block;font-size:13px;font-weight:800;color:#2c613c;}
+  .qm-confirm-btns{display:grid;grid-template-columns:1.05fr 1fr;gap:7px;}
+  .qm-confirm-btns button{
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    height:44px;padding:0 8px;border-radius:11px;font-family:inherit;
+    font-size:13.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;transition:filter .12s,transform .1s;
+  }
+  .qm-confirm-btns button:active{transform:scale(.97);}
+  .qm-confirm-clear{
+    border:0;background:linear-gradient(180deg,#2c6a4c,#1a4532);color:#fff;
+    box-shadow:0 3px 8px rgba(26,69,50,.24);
+  }
+  .qm-confirm-keep{border:1.5px solid #b8d394;background:#fff;color:#1c4634;box-shadow:0 2px 6px rgba(28,70,52,.06);}
   .qm-chips{display:flex;flex-wrap:wrap;gap:6px;}
   .qm-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;min-height:38px;padding:0 4px 0 11px;border-radius:999px;border:1px solid #cfe0bb;background:#fff;color:#1a3a2b;font-size:13px;font-weight:800;letter-spacing:-.25px;box-shadow:0 1px 3px rgba(28,70,52,.06);}
   .qm-chip .qm-chip-name{overflow-wrap:anywhere;}
@@ -750,7 +784,6 @@
     .pick-btn{min-width:50px;padding:0 7px;font-size:12px;}
     .qm-row2{grid-template-columns:1fr;}
   }
-
 </style>
 </head>
 <body>
@@ -865,10 +898,17 @@
       <button class="qm-close" id="qm-close" type="button" aria-label="견적 문의 닫기">✕</button>
     </div>
     <div class="qm-body">
+      <div class="qm-confirm" id="qm-confirm" hidden role="alertdialog" aria-labelledby="qm-confirm-msg" aria-describedby="qm-confirm-desc">
+        <p class="qm-confirm-msg" id="qm-confirm-msg"><strong>문자 앱으로 견적 내용을 보냈습니다.</strong><span id="qm-confirm-desc">담아 둔 품목을 비울까요?</span></p>
+        <div class="qm-confirm-btns">
+          <button class="qm-confirm-clear" id="qm-confirm-clear" type="button">비우기</button>
+          <button class="qm-confirm-keep" id="qm-confirm-keep" type="button">그대로 두기</button>
+        </div>
+      </div>
       <section class="qm-sec">
         <div class="qm-sec-head">
           <h3>담은 품목 <span class="qm-count" id="qm-count">0개</span></h3>
-          <button class="qm-clear" id="qm-clear" type="button" hidden>전체 비우기</button>
+          <button class="qm-clear" id="qm-clear" type="button" aria-label="담은 품목 전체 비우기" hidden>전체 비우기</button>
         </div>
         <div class="qm-chips" id="qm-chips" hidden></div>
         <p class="qm-empty" id="qm-empty">아직 담은 품목이 없어요. 단가표에서 <strong>+ 담기</strong>를 눌러 고르거나, 아래 메모에 필요한 품목을 적어 주세요.</p>
@@ -4349,6 +4389,9 @@
   var qSms1 = $('qm-sms-1'), qSms2 = $('qm-sms-2'), qCopy = $('qm-copy'), qTel1 = $('qm-tel-1'), qTel2 = $('qm-tel-2');
   var qToast = $('toast');
   var qLastFocus = null, qToastTimer = null;
+  var qBody = qModalEl ? qModalEl.querySelector('.qm-body') : null;
+  var qConfirm = $('qm-confirm'), qConfirmClear = $('qm-confirm-clear'), qConfirmKeep = $('qm-confirm-keep');
+  var qSmsPending = false;
 
   function storePhones() {
     var st = DATA.store || {};
@@ -4446,6 +4489,7 @@
       qChips.hidden = n === 0;
     }
     if (qEmpty) qEmpty.hidden = n > 0;
+    if (n === 0 && qConfirm && !qConfirm.hidden) hideSmsConfirm();
     var msg = buildQuoteMessage();
     if (qPreview && qPreview.textContent !== msg) qPreview.textContent = msg;
     updateQuoteLinks(msg);
@@ -4484,8 +4528,40 @@
     if (i !== -1) { picks.splice(i, 1); savePicks(); renderPickState(); }
   }
   function clearPicks() {
-    if (!picks.length) return;
+    if (!picks.length) return false;
     picks = []; savePicks(); renderPickState();
+    showToast('담은 품목을 모두 비웠습니다');
+    return true;
+  }
+  /* 문자 전송 후 확인 상자의 '비우기': 담은 품목 + 수량 메모까지 초기화 */
+  function clearAfterSend() {
+    picks = []; savePicks();
+    if (qMemo) qMemo.value = '';
+    renderPickState();
+    hideSmsConfirm();
+    showToast('담아 둔 품목과 메모를 비웠습니다');
+    if (qMore) { try { qMore.focus(); } catch (e) {} }
+  }
+  function hideSmsConfirm() {
+    if (qConfirm) qConfirm.hidden = true;
+    qSmsPending = false;
+  }
+  /* 문자 보내기 클릭(그리고 문자 앱에서 돌아왔을 때) 모달 안에 보여 주는 인페이지 확인 상자 */
+  function showSmsConfirm() {
+    if (!qConfirm || !picks.length) return;
+    qConfirm.hidden = false;
+    qSmsPending = true;
+    qConfirm.classList.remove('pulse');
+    void qConfirm.offsetWidth;
+    qConfirm.classList.add('pulse');
+    if (qBody) qBody.scrollTop = 0;
+    try { qConfirm.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+  }
+  function onReturnToQuote() {
+    if (document.visibilityState && document.visibilityState !== 'visible') return;
+    if (!qSmsPending) return;
+    if (!qModalEl || qModalEl.hidden) return;
+    showSmsConfirm();
   }
 
   function openQuote() {
@@ -4499,6 +4575,7 @@
   function closeQuote(skipFocus) {
     if (!qModalEl || qModalEl.hidden) return;
     qModalEl.hidden = true;
+    hideSmsConfirm();
     if (!lb || lb.hidden) document.body.style.overflow = '';
     if (!skipFocus && qLastFocus && qLastFocus.focus) { try { qLastFocus.focus(); } catch (e) {} }
   }
@@ -4534,8 +4611,17 @@
   if (qClose) qClose.addEventListener('click', function () { closeQuote(); });
   if (qMore) qMore.addEventListener('click', backToList);
   if (qBackdrop) qBackdrop.addEventListener('click', function () { closeQuote(); });
-  if (qClear) qClear.addEventListener('click', clearPicks);
-  if (pbClear) pbClear.addEventListener('click', clearPicks);
+  if (qClear) qClear.addEventListener('click', function () { clearPicks(); });
+  if (pbClear) pbClear.addEventListener('click', function () { clearPicks(); });
+  if (qConfirmClear) qConfirmClear.addEventListener('click', clearAfterSend);
+  if (qConfirmKeep) qConfirmKeep.addEventListener('click', function () {
+    hideSmsConfirm();
+    showToast('담아 둔 품목을 그대로 두었습니다');
+    if (qSms1) { try { qSms1.focus(); } catch (e) {} }
+  });
+  document.addEventListener('visibilitychange', onReturnToQuote);
+  window.addEventListener('focus', onReturnToQuote);
+  window.addEventListener('pageshow', onReturnToQuote);
   if (qChips) qChips.addEventListener('click', function (e) {
     var t = e.target;
     while (t && t !== qChips) {
@@ -4556,7 +4642,11 @@
     });
   });
   [qSms1, qSms2].forEach(function (a) {
-    if (a) a.addEventListener('click', function () { updateQuoteLinks(buildQuoteMessage()); });
+    if (!a) return;
+    a.addEventListener('click', function () {
+      updateQuoteLinks(buildQuoteMessage());
+      showSmsConfirm();
+    });
   });
   if (qCopy) qCopy.addEventListener('click', function () {
     var text = buildQuoteMessage();
