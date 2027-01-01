@@ -13,8 +13,6 @@
   · 이 파일 하나만 웹 호스팅에 올리면 로고·데이터·스타일·스크립트가 모두 들어 있어 그대로 동작합니다.
   · 데이터 수정 방법: 아래 <script id="price-data" type="application/json"> 안의 JSON만 교체하세요.
       (downloads/woori-price-master.json 과 같은 형식)
-      - base_date_label : 상단 기준일 문구 (예: "2026. 12. 24 (목) 기준")
-      - is_draft / status_label : true 면 "시안 · 가격 미정" 배지 표시, false 면 숨김
       - notices : 상단 안내 문구 배열 (예: ["모든 채소·야채 및 공산품 소량발주 가능", ...]) — 검색창 위 안내 박스에 순서대로 표시
       - categories[].items[].price : 숫자(원)면 "12,000원"으로 표시. null 이고 unit 이 있으면 placeholders.fixed_unit_price,
         unit 도 null 이면 placeholders.unknown_unit 표시
@@ -112,29 +110,6 @@
     color:#5f7668;
     white-space:nowrap;
   }
-  .hero-side{
-    flex:0 0 auto;
-    display:flex;flex-direction:column;align-items:flex-end;gap:6px;
-    padding-top:2px;
-  }
-  .date{
-    font-size:12px;font-weight:800;
-    letter-spacing:-.3px;
-    color:var(--green-800);
-    white-space:nowrap;
-  }
-  .badge{
-    display:inline-flex;align-items:center;gap:5px;
-    padding:4px 9px 4px 8px;
-    border-radius:999px;
-    background:var(--orange-bg);
-    border:1px solid #f6d2a0;
-    color:var(--orange-ink);
-    font-size:11.5px;font-weight:800;line-height:1.25;
-    letter-spacing:-.2px;
-    white-space:nowrap;
-  }
-  .badge::before{content:"";width:5px;height:5px;border-radius:50%;background:#e08a1e;flex:none;}
 
   /* ── 상단 안내 3줄 ── */
   .notices{
@@ -465,8 +440,6 @@
     .logo{width:50px;height:50px;padding:7px 6px 6px;}
     .brand-name{font-size:23px;letter-spacing:-.7px;}
     .brand-sub{font-size:11px;letter-spacing:-.4px;}
-    .date{font-size:11px;}
-    .badge{font-size:11px;padding:3px 8px 3px 7px;}
     .toolbar{padding-left:12px;padding-right:12px;}
     .tabs{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px;scroll-padding:0 12px;}
     main{padding-left:12px;padding-right:12px;}
@@ -478,7 +451,6 @@
     .logo{width:44px;height:44px;padding:6px 5px 5px;}
     .brand-name{font-size:21px;}
     .brand-sub{font-size:10px;}
-    .badge{font-size:10px;padding:3px 7px;}
     .btn-call{height:52px;padding:0 4px;}
     .btn-call .call-top{font-size:10px;gap:3px;}
     .btn-call strong{font-size:14px;}
@@ -795,10 +767,6 @@
         <p class="brand-sub" id="store-loc">농수산물 중앙청과 중도매인 115번</p>
       </div>
     </div>
-    <div class="hero-side">
-      <span class="date" id="base-date">2026. 12. 29 (화) 기준</span>
-      <span class="badge" id="status-badge">시안 · 가격 미정</span>
-    </div>
   </header>
 
   <section class="notices" id="notices" aria-label="주문 안내">
@@ -959,10 +927,6 @@
     ],
     "slogan": "신속배달 · 신뢰납품 · 신선보장 · 정직유통"
   },
-  "base_date": "2026-12-29",
-  "base_date_label": "2026. 12. 29 (화) 기준",
-  "is_draft": true,
-  "status_label": "시안 · 가격 미정",
   "notices": [
     "모든 채소·야채 및 공산품 소량발주 가능",
     "특정 품목 당일 경매에 따라 가격 변동",
@@ -974,7 +938,6 @@
   },
   "note": "표시된 단가는 실제 시세에 따라 달라질 수 있으며, 00,000원은 가격 미정 시안 자리입니다.",
   "how_to_update": [
-    "기준일(base_date, base_date_label)을 실제 날짜로 바꾸고 is_draft를 false로 바꿉니다.",
     "연락처는 store.phones 배열(첫 번째가 대표 전화 store.phone)에 번호를 넣으면 이미지·웹페이지·블로그 하단에 모두 표시됩니다.",
     "각 품목의 price에 숫자(원 단위, 예: 12000)를 넣으면 12,000원으로 표시됩니다. 모르는 품목은 null로 두면 00,000원 자리로 표시됩니다.",
     "단위가 정해진 품목은 unit에 단위(예: 2kg)를 넣고, 단위가 정해지지 않은 품목은 unit을 null로 둡니다(화면에는 \"단위/가격 입력\"으로 표시).",
@@ -4061,10 +4024,6 @@
     var store = DATA.store || {};
     $('store-name').textContent = store.name || '우리유통';
     $('store-loc').textContent = store.address_label || '';
-    $('base-date').textContent = DATA.base_date_label || '';
-    var badge = $('status-badge');
-    if (DATA.is_draft) { badge.textContent = DATA.status_label || '시안 · 가격 미정'; badge.hidden = false; }
-    else { badge.hidden = true; }
     var sloganEl = $('store-slogan'); if (sloganEl) sloganEl.textContent = store.slogan || '';
     /* 상단 안내 3줄: DATA.notices 배열을 순서대로 표시 */
     var noticesEl = $('notices'), noticesList = $('notices-list');
@@ -4115,7 +4074,7 @@
         phonesEl.appendChild(row);
       });
     }
-    document.title = (store.name || '우리유통') + ' 오늘의 단가표' + (DATA.base_date_label ? ' · ' + DATA.base_date_label : '');
+    document.title = (store.name || '우리유통') + ' 오늘의 단가표';
   }
 
   /* ── 대분류 탭 ── */
@@ -4423,7 +4382,6 @@
   function buildQuoteMessage() {
     var st = DATA.store || {};
     var lines = ['[' + (st.name || '우리유통') + '] 1분 견적 문의'];
-    if (DATA.base_date_label) lines.push('단가표 ' + DATA.base_date_label);
     lines.push('');
     var picked = [];
     picks.forEach(function (id) {
